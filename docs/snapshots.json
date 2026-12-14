@@ -1,0 +1,107 @@
+[
+  {
+    "snapshot_id": "snap_2020_10_14_nyp_001",
+    "event_cohort_id": "cohort_hb_laptop_2020",
+    "claim_id": "claim_laptop_authenticity_and_emails",
+    "timestamp_utc": "2020-10-14T09:00:00Z",
+    "headline": "Smoking-gun email reveals how Hunter Biden introduced Ukrainian businessman to VP dad",
+    "summary": "Initial report publishing emails and claims surrounding business contacts in Ukraine.",
+    "outlet_metadata": {
+      "network": "New York Post",
+      "sub_outlet_desk": "Investigative / News",
+      "source_role": "publisher"
+    },
+    "classification": {
+      "stance_tag": "Firm / Accusatory",
+      "evidence_tier": "Tier 2",
+      "shift_polarity": "baseline_initial_claim",
+      "badge_color": "amber"
+    },
+    "reach_proxies": {
+      "placement": "homepage_hero",
+      "engagement_velocity_1h": 14200
+    },
+    "availability_status": "platform_throttled",
+    "supersedes_snapshot_id": null,
+    "diff_metadata": {
+      "headline_changed": false,
+      "body_changed": false,
+      "correction_note_present": false
+    },
+    "receipts": {
+      "sha256": "PLACEHOLDER_SHA256_001",
+      "archive_url": "PLACEHOLDER_ARCHIVE_URL_001",
+      "ipfs_cid": null
+    }
+  },
+  {
+    "snapshot_id": "snap_2024_12_04_nj_001",
+    "event_cohort_id": "nj_drones_2024",
+    "claim_id": "claim_nj_drone_sightings_origin",
+    "timestamp_utc": "2024-12-04T21:15:00Z",
+    "headline": "Unidentified drones reported flying over central New Jersey skies",
+    "summary": "Early reports describe repeated nighttime sightings with conflicting estimates of craft size and origin.",
+    "outlet_metadata": {
+      "network": "Regional Wire Desk",
+      "sub_outlet_desk": "Breaking News / Live Desks & Wires",
+      "source_role": "publisher"
+    },
+    "classification": {
+      "stance_tag": "Firm / Accusatory",
+      "evidence_tier": "Tier 1",
+      "shift_polarity": "alarm_escalation",
+      "badge_color": "red"
+    },
+    "reach_proxies": {
+      "placement": "push_alert",
+      "engagement_velocity_1h": 19800
+    },
+    "availability_status": "live",
+    "supersedes_snapshot_id": null,
+    "diff_metadata": {
+      "headline_changed": false,
+      "body_changed": false,
+      "correction_note_present": false
+    },
+    "receipts": {
+      "sha256": "PLACEHOLDER_SHA256_NJ_001",
+      "archive_url": "PLACEHOLDER_ARCHIVE_URL_NJ_001",
+      "ipfs_cid": null
+    }
+  },
+  {
+    "snapshot_id": "snap_2024_12_12_nj_002",
+    "event_cohort_id": "nj_drones_2024",
+    "claim_id": "claim_nj_drone_sightings_origin",
+    "timestamp_utc": "2024-12-12T18:30:00Z",
+    "headline": "Officials note no confirmed national security threat or foreign mothership in NJ drone reports",
+    "summary": "Follow-up coverage incorporates official statements, aviation context, and revised characterizations of reported sightings.",
+    "outlet_metadata": {
+      "network": "National Broadcast Desk",
+      "sub_outlet_desk": "Investigative / Long-Form / Beat Reporting",
+      "source_role": "official_agency"
+    },
+    "classification": {
+      "stance_tag": "Neutral / Fact-Update",
+      "evidence_tier": "Tier 3",
+      "shift_polarity": "verified_de_escalation",
+      "badge_color": "brightgreen"
+    },
+    "reach_proxies": {
+      "placement": "standard_feed",
+      "engagement_velocity_1h": 6400
+    },
+    "availability_status": "edited_with_note",
+    "supersedes_snapshot_id": "snap_2024_12_04_nj_001",
+    "diff_metadata": {
+      "headline_changed": true,
+      "body_changed": true,
+      "correction_note_present": true
+    },
+    "receipts": {
+      "sha256": "PLACEHOLDER_SHA256_NJ_002",
+      "archive_url": "PLACEHOLDER_ARCHIVE_URL_NJ_002",
+      "ipfs_cid": null
+    }
+  }
+]
