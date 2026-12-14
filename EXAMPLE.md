@@ -77,3 +77,12 @@ This walkthrough runs a **6-node, multi-publication cohort** from the **December
 
 - Body: Reports Rep. Jeff Van Drew's on-air assertion citing "very high sources" that Iran launched a mothership off the East Coast.
 + Body: Adds Pentagon denial from Sabrina Singh ("no Iranian ship... no so-called mothership"), while keeping the "Iranian mothership" hook in the headline.
+
+
+## Automated Validation & Metrics
+
+- **Fixtures (`examples/`):** `hb_laptop_snapshots.json` and `sd_hush_money_snapshots.json`
+- **Schema Validator:** `python scripts/validate_snapshots.py`
+- **Cohort Metrics Engine:** `python scripts/build_metrics.py`
+- **Snapshot Builder (SHA-256):** `python scripts/create_snapshot.py`
+- **CI Workflow:** `.github/workflows/validate.yml` runs validation and metrics automatically on pushes and pull requests.
