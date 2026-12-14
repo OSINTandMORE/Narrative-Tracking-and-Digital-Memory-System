@@ -38,7 +38,7 @@
 ┌──────────────────────────────┐
 │  4. Classification & Scoring │ ──► Assigns Stance Tag, Evidence Tier, Shift Polarity & Reach
 └──────────────────────────────┘
-,,,
+```
 
 ---
 
