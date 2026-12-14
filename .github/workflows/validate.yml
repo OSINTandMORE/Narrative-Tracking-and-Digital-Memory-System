@@ -25,3 +25,17 @@ jobs:
 
       - name: Build cohort metrics summary
         run: python scripts/build_metrics.py
+
+      - name: Export search index for GitHub Pages
+        run: |
+          mkdir -p docs
+          python -c '
+          import glob, json
+          records = []
+          for path in sorted(glob.glob("examples/*.json")):
+              data = json.load(open(path, encoding="utf-8"))
+              items = data if isinstance(data, list) else data.get("snapshots", [])
+              records.extend(items)
+          with open("docs/snapshots.json", "w", encoding="utf-8") as f:
+              json.dump(records, f, indent=2)
+          '
