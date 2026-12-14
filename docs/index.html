@@ -37,11 +37,11 @@
     }
     .controls {
       display: grid;
-      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-columns: 2fr 1fr 1fr auto;
       gap: 0.75rem;
       margin-bottom: 1.25rem;
     }
-    input, select {
+    input, select, button.reset-btn {
       width: 100%;
       box-sizing: border-box;
       padding: 0.65rem 0.75rem;
@@ -50,6 +50,16 @@
       background: var(--card);
       color: var(--text);
       font-size: 0.95rem;
+    }
+    button.reset-btn {
+      width: auto;
+      cursor: pointer;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    button.reset-btn:hover {
+      border-color: var(--accent);
+      background: rgba(79, 140, 255, 0.12);
     }
     .meta {
       color: var(--muted);
@@ -111,6 +121,9 @@
       .controls {
         grid-template-columns: 1fr;
       }
+      button.reset-btn {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -127,6 +140,7 @@
       <select id="shift">
         <option value="">All shifts</option>
       </select>
+      <button id="reset-filters" type="button" class="reset-btn">Reset</button>
     </div>
 
     <div id="status" class="meta">Loading snapshots...</div>
@@ -137,6 +151,7 @@
     const qEl = document.getElementById("q");
     const cohortEl = document.getElementById("cohort");
     const shiftEl = document.getElementById("shift");
+    const resetEl = document.getElementById("reset-filters");
     const statusEl = document.getElementById("status");
     const resultsEl = document.getElementById("results");
 
@@ -157,3 +172,122 @@
     }
 
     function populateFilters(nodes) {
+      const cohorts = [...new Set(nodes.map((n) => n.event_cohort_id).filter(Boolean))].sort();
+      const shifts = [...new Set(nodes.map((n) => n.classification?.shift_polarity).filter(Boolean))].sort();
+
+      for (const c of cohorts) {
+        const opt = document.createElement("option");
+        opt.value = c;
+        opt.textContent = c;
+        cohortEl.appendChild(opt);
+      }
+      for (const s of shifts) {
+        const opt = document.createElement("option");
+        opt.value = s;
+        opt.textContent = s;
+        shiftEl.appendChild(opt);
+      }
+    }
+
+    function focusSnapshot(snapshotId) {
+      if (!snapshotId) return;
+      const targetId = cssId(snapshotId);
+      let el = document.getElementById(targetId);
+
+      if (!el) {
+        qEl.value = snapshotId;
+        cohortEl.value = "";
+        shiftEl.value = "";
+        render();
+        el = document.getElementById(targetId);
+      }
+
+      if (!el) return;
+      document.querySelectorAll(".card.focused").forEach((c) => c.classList.remove("focused"));
+      el.classList.add("focused");
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function resetFilters() {
+      qEl.value = "";
+      cohortEl.value = "";
+      shiftEl.value = "";
+      document.querySelectorAll(".card.focused").forEach((c) => c.classList.remove("focused"));
+      render();
+    }
+
+    function render() {
+      const q = qEl.value.trim().toLowerCase();
+      const cohort = cohortEl.value;
+      const shift = shiftEl.value;
+
+      const filtered = allNodes.filter((node) => {
+        if (cohort && node.event_cohort_id !== cohort) return false;
+        if (shift && node.classification?.shift_polarity !== shift) return false;
+        if (!q) return true;
+        return JSON.stringify(node).toLowerCase().includes(q);
+      });
+
+      statusEl.textContent = `Showing ${filtered.length} of ${allNodes.length} snapshots`;
+
+      if (!filtered.length) {
+        resultsEl.innerHTML = `<div class="card">No matching snapshots found.</div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = filtered.map((node) => {
+        const outlet = node.outlet_metadata || {};
+        const cls = node.classification || {};
+        const headline = node.headline || node.claim_id || node.snapshot_id;
+        const summary = node.summary || node.excerpt || node.body || "";
+        const parentId = node.supersedes_snapshot_id;
+
+        return `
+          <article id="${escapeHtml(cssId(node.snapshot_id))}" class="card">
+            <div class="top">
+              <span><code>${escapeHtml(node.snapshot_id)}</code> · ${escapeHtml(node.timestamp_utc || "")}</span>
+              <span>${escapeHtml(outlet.network || "Unknown outlet")}${outlet.sub_outlet_desk ? " — " + escapeHtml(outlet.sub_outlet_desk) : ""}</span>
+            </div>
+            <div class="title">${escapeHtml(headline)}</div>
+            ${summary ? `<div>${escapeHtml(summary)}</div>` : ""}
+            <div class="tags">
+              ${node.event_cohort_id ? `<span class="tag">cohort: ${escapeHtml(node.event_cohort_id)}</span>` : ""}
+              ${node.claim_id ? `<span class="tag">claim: ${escapeHtml(node.claim_id)}</span>` : ""}
+              ${cls.stance_tag ? `<span class="tag">stance: ${escapeHtml(cls.stance_tag)}</span>` : ""}
+              ${cls.evidence_tier ? `<span class="tag">tier: ${escapeHtml(cls.evidence_tier)}</span>` : ""}
+              ${cls.shift_polarity ? `<span class="tag">shift: ${escapeHtml(cls.shift_polarity)}</span>` : ""}
+              ${parentId ? `<button type="button" class="tag" data-parent="${escapeHtml(parentId)}">supersedes: ${escapeHtml(parentId)}</button>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    resultsEl.addEventListener("click", (event) => {
+      const btn = event.target.closest("button[data-parent]");
+      if (!btn) return;
+      focusSnapshot(btn.getAttribute("data-parent"));
+    });
+
+    fetch("./snapshots.json")
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
+        allNodes = Array.isArray(data) ? data : (data.snapshots || []);
+        allNodes.sort((a, b) => String(a.timestamp_utc || "").localeCompare(String(b.timestamp_utc || "")));
+        populateFilters(allNodes);
+        render();
+      })
+      .catch((err) => {
+        statusEl.textContent = `Could not load snapshots.json (${err.message}). Run the CI export step first.`;
+      });
+
+    qEl.addEventListener("input", render);
+    cohortEl.addEventListener("change", render);
+    shiftEl.addEventListener("change", render);
+    resetEl.addEventListener("click", resetFilters);
+  </script>
+</body>
+</html>
