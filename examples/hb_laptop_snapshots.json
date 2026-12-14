@@ -1,0 +1,48 @@
+[
+  {
+    "snapshot_id": "snap_2020_10_14_nyp_001",
+    "event_cohort_id": "cohort_hb_laptop_2020",
+    "claim_id": "claim_laptop_authenticity_and_emails",
+    "timestamp_utc": "2020-10-14T09:00:00Z",
+    "outlet_metadata": {
+      "network": "New York Post",
+      "sub_outlet_desk": "Investigative / News",
+      "source_role": "publisher"
+    },
+    "classification": {
+      "stance_tag": "Firm / Accusatory",
+      "evidence_tier": "Tier 2",
+      "shift_polarity": "baseline_initial_claim",
+      "badge_color": "amber"
+    },
+    "availability_status": "platform_throttled",
+    "supersedes_snapshot_id": null,
+    "receipts": {
+      "sha256": "PLACEHOLDER_SHA256_001",
+      "archive_url": "PLACEHOLDER_ARCHIVE_URL_001"
+    }
+  },
+  {
+    "snapshot_id": "snap_2024_06_04_wire_042",
+    "event_cohort_id": "cohort_hb_laptop_2020",
+    "claim_id": "claim_laptop_authenticity_and_emails",
+    "timestamp_utc": "2024-06-04T18:30:00Z",
+    "outlet_metadata": {
+      "network": "Wire / Court Record",
+      "sub_outlet_desk": "Justice / Legal Beat",
+      "source_role": "publisher"
+    },
+    "classification": {
+      "stance_tag": "Neutral / Fact-Update",
+      "evidence_tier": "Tier 4",
+      "shift_polarity": "positive_verified_deescalation",
+      "badge_color": "green"
+    },
+    "availability_status": "live",
+    "supersedes_snapshot_id": "snap_2020_10_14_nyp_001",
+    "receipts": {
+      "sha256": "PLACEHOLDER_SHA256_042",
+      "archive_url": "PLACEHOLDER_ARCHIVE_URL_042"
+    }
+  }
+]
