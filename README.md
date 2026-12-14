@@ -1,14 +1,19 @@
-# Narrative-Tracking-and-Digital-Memory-System
-A historical memory layer for the internet: an OSINT &amp; media-accountability framework for tracking breaking narratives, measuring sub-outlet framing drift, and preserving tamper-resistant digital archives with cryptographic receipts.
-
-
 # Narrative-Tracking and Digital Memory System (V8)
+
+> **A historical memory layer for the internet.** An OSINT & media-accountability framework for tracking breaking narratives, measuring sub-outlet framing drift, and preserving tamper-resistant digital archives with cryptographic receipts.
 
 ![Status](https://img.shields.io/badge/Status-Architecture_%26_Taxonomy_Spec-blue)
 ![Version](https://img.shields.io/badge/Version-V8.0-green)
 ![Focus](https://img.shields.io/badge/Focus-OSINT_%7C_Media_Accountability_%7C_Digital_Preservation-orange)
 
-> **A historical memory layer for the internet.** An AI-assisted, human-verified archival and media-analysis platform designed to capture breaking narratives, measure sub-outlet framing drift, and preserve tamper-resistant evidence before digital records disappear.
+## Project Status & Roadmap
+
+> [!NOTE]
+> **Current Status — V8 Specification & Walkthrough:** The core architecture (`ARCHITECTURE.md`) and multi-outlet case study (`EXAMPLE.md`) are defined, including the `SnapshotNode` schema, stance/evidence scales, and epistemic shift indicators.
+
+* **Phase 1 (Current):** Core V8 specification, sub-outlet desk taxonomy, color-coded shift indicators, and the December 2024 New Jersey drone sightings walkthrough.
+* **Phase 2 (Planned):** Local ingestion and snapshot capture scripts, `SHA-256` + archive receipt generation, automated headline/body diffing, and JSON schema validation.
+* **Phase 3 (Future):** Cohort scorecard aggregation (`k / N` metrics) and queryable local storage for multi-event historical comparisons.
 
 ---
 
