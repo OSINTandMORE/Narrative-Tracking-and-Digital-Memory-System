@@ -1,0 +1,101 @@
+[
+  {
+    "snapshot_id": "snap_2018_01_12_wsj_001",
+    "event_cohort_id": "cohort_sd_hush_money_2016_2024",
+    "claim_id": "claim_130k_nda_payment",
+    "timestamp_utc": "2018-01-12T17:00:00Z",
+    "outlet_metadata": {
+      "network": "The Wall Street Journal",
+      "sub_outlet_desk": "Investigative / Long-Form / Beat Reporting",
+      "source_role": "publisher"
+    },
+    "classification": {
+      "stance_tag": "Firm / Accusatory",
+      "evidence_tier": "Tier 2",
+      "shift_polarity": "baseline_initial_claim",
+      "badge_color": "amber"
+    },
+    "reach_proxies": {
+      "placement": "homepage_hero",
+      "engagement_velocity_1h": 11500
+    },
+    "availability_status": "live",
+    "supersedes_snapshot_id": null,
+    "diff_metadata": {
+      "headline_changed": false,
+      "body_changed": false,
+      "correction_note_present": false
+    },
+    "receipts": {
+      "sha256": "PLACEHOLDER_SHA256_SD_001",
+      "archive_url": "PLACEHOLDER_ARCHIVE_URL_SD_001",
+      "ipfs_cid": null
+    }
+  },
+  {
+    "snapshot_id": "snap_2018_02_13_cohen_002",
+    "event_cohort_id": "cohort_sd_hush_money_2016_2024",
+    "claim_id": "claim_130k_nda_payment",
+    "timestamp_utc": "2018-02-13T21:15:00Z",
+    "outlet_metadata": {
+      "network": "Principal / Legal Representative Statement",
+      "sub_outlet_desk": "Official Statement",
+      "source_role": "primary_actor"
+    },
+    "classification": {
+      "stance_tag": "Hedged / Qualified",
+      "evidence_tier": "Tier 3",
+      "shift_polarity": "neutral_qualified_hedged",
+      "badge_color": "gray"
+    },
+    "reach_proxies": {
+      "placement": "standard_feed",
+      "engagement_velocity_1h": 8400
+    },
+    "availability_status": "live",
+    "supersedes_snapshot_id": "snap_2018_01_12_wsj_001",
+    "diff_metadata": {
+      "headline_changed": false,
+      "body_changed": false,
+      "correction_note_present": false
+    },
+    "receipts": {
+      "sha256": "PLACEHOLDER_SHA256_SD_002",
+      "archive_url": "PLACEHOLDER_ARCHIVE_URL_SD_002",
+      "ipfs_cid": null
+    }
+  },
+  {
+    "snapshot_id": "snap_2024_05_31_court_003",
+    "event_cohort_id": "cohort_sd_hush_money_2016_2024",
+    "claim_id": "claim_130k_nda_payment",
+    "timestamp_utc": "2024-05-31T00:00:00Z",
+    "outlet_metadata": {
+      "network": "New York Supreme Court / Trial Record",
+      "sub_outlet_desk": "Verified Court Filing & Verdict",
+      "source_role": "official_agency"
+    },
+    "classification": {
+      "stance_tag": "Neutral / Fact-Update",
+      "evidence_tier": "Tier 4",
+      "shift_polarity": "positive_verified_deescalation",
+      "badge_color": "green"
+    },
+    "reach_proxies": {
+      "placement": "homepage_hero",
+      "engagement_velocity_1h": 25000
+    },
+    "availability_status": "live",
+    "supersedes_snapshot_id": "snap_2018_02_13_cohen_002",
+    "diff_metadata": {
+      "headline_changed": false,
+      "body_changed": false,
+      "correction_note_present": false
+    },
+    "receipts": {
+      "sha256": "PLACEHOLDER_SHA256_SD_003",
+      "archive_url": "PLACEHOLDER_ARCHIVE_URL_SD_003",
+      "ipfs_cid": null
+    }
+  }
+]
