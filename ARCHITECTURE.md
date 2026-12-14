@@ -14,31 +14,48 @@
 
 ---
 
-## 2. Ingestion & Cryptographic Archiving Pipeline
+## 2. Ingestion, Archiving, Validation & Query Pipeline
 
 ```text
-[ Live Feed / URL / Broadcast Clip / Official Record ]
-                       │
-                       ▼
-┌──────────────────────────────────────────────┐
-│  1. Capture & Normalization                  │ ──► Extracts headline, lead, body, metadata, UTC timestamp
-└──────────────────────┬───────────────────────┘
-                       │
-                       ▼
-┌──────────────────────────────────────────────┐
-│  2. Cryptographic Hashing & Archival Receipt │ ──► Generates SHA-256 hash + archive URL / IPFS CID
-└──────────────────────┬───────────────────────┘
-                       │
-                       ▼
-┌──────────────────────────────────────────────┐
-│  3. Diff, Availability & Lineage Engine      │ ──► Links edits via `supersedes_snapshot_id`; tracks status
-└──────────────────────┬───────────────────────┘
-                       │
-                       ▼
-┌──────────────────────────────────────────────┐
-│  4. Classification & Reliability Scoring     │ ──► Assigns Stance, Evidence Tier, Polarity & Cohort Metrics
-└──────────────────────────────────────────────┘
+[ Live Feed / URL / Broadcast Clip / Official Record / Raw Story Notes ]
+                                │
+                 ┌──────────────┴──────────────┐
+                 ▼                             ▼
+┌─────────────────────────────────┐ ┌──────────────────────────────┐
+│  1a. Single-Record Capture      │ │  1b. Story-to-Ledger Intake  │
+│      (create_snapshot.py)       │ │      (analyze_story.py)      │
+│  Builds one snapshot record     │ │  Splits multi-stage text     │
+│  with a SHA-256 hash            │ │  notes, infers tags & tiers, │
+└────────────────┬────────────────┘ │  and chains chronology       │
+                 │                  └──────────────┬───────────────┘
+                 └──────────────┬────────────────┘
+                                ▼
+┌──────────────────────────────────────────────────────────────┐
+│  2. Cryptographic Hashing & Lineage Chaining                 │ ──► Computes SHA-256 digest; links prior nodes
+│                                                              │     via `supersedes_snapshot_id` & cohort/claim IDs
+└──────────────────────────────┬───────────────────────────────┘
+                               │
+                               ▼
+┌──────────────────────────────────────────────────────────────┐
+│  3. Schema & Lineage Validation (validate_snapshots.py)      │ ──► Checks required fields, allowed enums,
+│     Enforced automatically by .github/workflows/validate.yml  │     timestamps, and lineage references
+└──────────────────────────────┬───────────────────────────────┘
+                               │
+                 ┌─────────────┴───────────────┐
+                 ▼                             ▼
+┌─────────────────────────────────┐ ┌──────────────────────────────┐
+│  4. Cohort Metrics Engine       │ │  5. Search & Inspection Layer│
+│     (build_metrics.py)          │ │     (search_snapshots.py)    │
+│  Tallies stance shifts, tiers,  │ │  Filters snapshots by query, │
+│  source roles, and edit counts  │ │  stance, shift, tier, cohort │
+└─────────────────────────────────┘ │  or claim (+ parent context) │
+                                   └──────────────────────────────┘
 ```
+
+---
+
+## 3. Canonical Snapshot Record & Field Reference
+
 ```json
 {
   "snapshot_id": "snap_2020_10_14_nyp_001",
@@ -53,8 +70,8 @@
   "classification": {
     "stance_tag": "Firm / Accusatory",
     "evidence_tier": "Tier 2",
-    "shift_polarity": "baseline_initial_claim",
-    "badge_color": "amber"
+    "shift_polarity": "alarm_escalation",
+    "badge_color": "red"
   },
   "reach_proxies": {
     "placement": "homepage_hero",
@@ -86,10 +103,10 @@
 | `outlet_metadata.network` | `string` | Parent outlet, platform, or official record source name. |
 | `outlet_metadata.sub_outlet_desk` | `string` | Internal desk, beat, show, or format label. |
 | `outlet_metadata.source_role` | `enum` | `publisher`, `primary_actor`, `official_agency`, `social_amplifier` |
-| `classification.stance_tag` | `enum` | `Firm / Accusatory`, `Hedged / Qualified`, `Neutral / Fact-Update`, `Silent Edit / Quiet Pivot`, `Walked Back / Exonerating / Unrelated` |
+| `classification.stance_tag` | `enum` | `Firm / Accusatory`, `Hedged / Qualified`, `Neutral / Fact-Update`, `Walked Back / Unrelated` |
 | `classification.evidence_tier` | `enum` | `Tier 1`, `Tier 2`, `Tier 3`, `Tier 4` |
-| `classification.shift_polarity` | `enum` | `baseline_initial_claim`, `negative_alarm_escalation`, `accountability_deficit`, `neutral_qualified_hedged`, `positive_verified_deescalation` |
-| `classification.badge_color` | `enum` | `red`, `amber`, `gray`, `green` |
+| `classification.shift_polarity` | `enum` | `alarm_escalation`, `qualified_hedged`, `silent_pivot`, `verified_de_escalation`, `baseline_initial_claim` |
+| `classification.badge_color` | `enum` | `red`, `yellow`, `orange`, `brightgreen`, `amber`, `gray` |
 | `availability_status` | `enum` | `live`, `edited_with_note`, `silent_edit`, `retracted_by_author`, `platform_throttled`, `platform_removed` |
 | `supersedes_snapshot_id` | `string \| null` | Points to the prior `snapshot_id` in the same lineage chain (`null` for initial capture). |
 | `reach_proxies` | `object` | Placement and engagement velocity indicators (`placement`, `engagement_velocity_1h`). |
@@ -106,12 +123,11 @@
 * **Investigative / Long-Form / Beat Reporting:** Slower, source-heavy reporting, primary-document checks, and follow-ups.
 * **Digital Headlines, Social Clips & Push Alerts:** High-velocity packaging optimized for clicks, shares, and immediate first impressions.
 
-### Five-Point Stance Scale
+### Stance Categories
 1. **`Firm / Accusatory`:** Strong initial certainty, blame, or causal attribution toward a person, group, or narrative ($X$).
-2. **`Hedged / Qualified`:** Adds uncertainty, `"reportedly"` attribution, or conditional caveats as details develop.
+2. **`Hedged / Qualified`:** Adds uncertainty, conditional caveats, or attribution as details develop.
 3. **`Neutral / Fact-Update`:** Shifts toward verified facts, official findings, or procedural updates.
-4. **`Silent Edit / Quiet Pivot`:** Softens language, removes claims, or pivots to new angles without a prominent correction note.
-5. **`Walked Back / Exonerating / Unrelated`:** Explicitly revises earlier claims, clears $X$, or establishes $X$ had no connection to the event.
+4. **`Walked Back / Unrelated`:** Explicitly revises earlier claims, clears $X$, or separates unrelated or unverified threads from the core claim.
 
 ### Four-Tier Evidence Scale
 * **`Tier 1` — Unverified / Anonymous / Social Rumor:** Uncorroborated social posts, anonymous tips, or viral speculation.
@@ -119,12 +135,12 @@
 * **`Tier 3` — Official / Preliminary Statement:** Early press briefings, preliminary agency statements, or initial filings subject to revision.
 * **`Tier 4` — Verified Primary Record / Court / Data:** Authenticated documents, court records, forensic findings, or confirmed primary data.
 
-### Shift Polarity & Badge Rules
-* **`negative_alarm_escalation` (`red`):** Escalates certainty or alarm ahead of `Tier 3–4` evidence.
-* **`accountability_deficit` (`amber`):** Alters or drops a prior claim via silent edit or quiet pivot without a visible correction note.
-* **`neutral_qualified_hedged` (`gray`):** Adds appropriate caveats, attribution, or procedural updates as reporting develops.
-* **`positive_verified_deescalation` (`green`):** Revises or walks back an earlier claim transparently based on `Tier 4` primary records.
-* **`baseline_initial_claim` (`amber` or `gray` per stance/evidence context):** Initial reference snapshot for a `claim_id` prior to subsequent drift.
+### Shift Polarity & Badge Alignment (`EXAMPLE.md` & `HOW_IT_WORKS.md`)
+* **`alarm_escalation` (`red`):** Increases threat or accusatory certainty on weak or preliminary evidence, or sensationalizes routine notices.
+* **`qualified_hedged` (`yellow`):** Introduces official skepticism, attribution caveats, or in-body qualifications.
+* **`silent_pivot` (`orange`):** Updates body text or framing without transparent correction framing or headline alignment.
+* **`verified_de_escalation` (`brightgreen`):** Anchors coverage to `Tier 4` primary records, technical analysis, or formal findings.
+* **`baseline_initial_claim` (`amber` or `gray`):** Initial baseline capture for a `claim_id` prior to subsequent shifts.
 
 ---
 
@@ -132,11 +148,10 @@
 
 All metrics are computed over closed, bounded event cohorts ($N$) and distinct `claim_id` tracks per network and sub-outlet desk:
 
-* **Initial
--to-Final Accuracy / Durability Rate:** Share of initial claims ($k / N$) whose core attribution holds up once `Tier 4` records settle.
+* **Initial-to-Final Accuracy / Durability Rate:** Share of initial claims ($k / N$) whose core attribution holds up once `Tier 4` records settle.
 * **Premature Certainty Rate:** Share of initial items ($k / N$) tagged `Firm / Accusatory` while evidence is still `Tier 1` or `Tier 2`.
-* **Walk-Back & Walk-Off Rate:** Share of items ($k / N$) transitioning from `Firm / Accusatory` to `Walked Back / Exonerating / Unrelated` or `Silent Edit / Quiet Pivot`.
-* **Correction Transparency Score:** Ratio of material claim reversals accompanied by `diff_metadata.correction_note_present = true` vs. silent edits or unnoted pivots.
+* **Walk-Back & Silent-Pivot Rate:** Share of items ($k / N$) shifting away from initial framing toward `Walked Back / Unrelated` or `silent_pivot`.
+* **Correction Transparency Score:** Ratio of material claim reversals accompanied by `diff_metadata.correction_note_present = true` vs. unnoted edits or silent pivots.
 * **Early-to-Late Reach Ratio:** Comparison of `reach_proxies` during initial `Tier 1–2` framing against reach during later `Tier 4` corrections across bounded breaking or multi-year cohort windows.
 * **Drift Velocity & Lag:** Median elapsed time between `Tier 4` primary record release (or official correction) and a sub-section's corresponding stance update.
 * **Topic & Beat Variance:** Comparison of drift and durability rates across beats (such as breaking incidents, elections, legal/court proceedings, or policy/economic stories).
@@ -150,3 +165,13 @@ All metrics are computed over closed, bounded event cohorts ($N$) and distinct `
 * **Multi-Claim Separation & Claim Mutation:** Distinct factual propositions or exaggerated secondary claims within the same overarching story receive separate `claim_id` values so confirmation of one sub-claim never automatically validates an unverified sub-claim.
 * **Disputed / Dual-Lens Mode:** On contested framing cases, nodes retain verbatim text diffs, timestamps, availability states, and cryptographic receipts alongside dual interpretive notes rather than forcing a single ideological verdict.
 
+---
+
+## 7. Script, Fixture & CI Pipeline Mapping
+
+* **`scripts/create_snapshot.py`:** Turns raw text or a file into a snapshot record with a `SHA-256` digest.
+* **`scripts/analyze_story.py`:** Parses multi-stage plain-text story notes, computes `SHA-256` hashes, auto-infers stance, shift, and evidence tiers, chains `supersedes_snapshot_id` links chronologically, and prints a summary report (with optional JSON output).
+* **`scripts/validate_snapshots.py`:** Validates JSON snapshot files against required fields, allowed values, timestamps, and lineage chains.
+* **`scripts/search_snapshots.py`:** Searches and filters snapshot records across JSON files by keyword, stance, shift, tier, cohort, or claim, with optional parent snapshot context (`--show-parent`) and JSON output (`--json`).
+* **`scripts/build_metrics.py`:** Aggregates counts and breakdowns across snapshot datasets after validation.
+* **`examples/` & `.github/workflows/validate.yml`:** Provides sample snapshot fixtures (`hb_laptop_snapshots.json`, `sd_hush_money_snapshots.json`) and runs automated CI validation and metrics on pushes and pull requests.
