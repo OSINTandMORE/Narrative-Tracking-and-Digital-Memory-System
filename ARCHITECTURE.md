@@ -1,49 +1,40 @@
-# Narrative-Tracking and Digital Memory System (V8)
-## Full Technical Architecture, Methodology & Empirical Validation Paper
+# System Architecture: Narrative-Tracking and Digital Memory System (V8)
 
-**Version:** V8.0  
-**Status:** Architecture & Taxonomy Specification  
-**Domain:** Open-Source Intelligence (OSINT), Media Accountability & Digital Preservation  
+> [!NOTE]
+> **Architectural Overview:** V8 treats media coverage as a **time-indexed, cryptographically verifiable graph** rather than a static snapshot. Every claim, headline edit, sub-outlet divergence, and primary-record resolution is captured as an immutable node linked across time.
 
 ---
 
-## Abstract & Mission Statement
+## 1. Core Architectural Principles
 
-Online discourse moves at high velocity, and digital records frequently disappear through post edits, deletions, link rot, algorithm churn, or platform moderation. Simultaneously, initial headlines, viral clips, and early framing carry disproportionate psychological and political weight—even when subsequent facts, forensic findings, or corrections narrow, complicate, or overturn what was first reported.
-
-The **Narrative-Tracking and Digital Memory System** is an AI-assisted, human-verified archival and media-analysis platform engineered to serve as a **historical memory layer for the internet**. The system captures discourse across social media platforms (X, Facebook, Instagram), video platforms (YouTube), discussion boards (Reddit, 4chan), mainstream and digital news outlets, and web archives (Internet Archive / Wayback Machine, Archive.today, Library of Congress Web Archive, IPFS, and Arweave). It reconstructs how stories, events, and claims are framed at the moment they break, quantifies how framing and public sentiment drift over time, and anchors every data point to cryptographically verifiable records so journalists, researchers, legal teams, and the public can inspect the full trajectory rather than relying on memory or silent rewrites.
+1. **Sub-Outlet Segmentation:** Outlets are never scored as monoliths. Every captured item is tagged by its specific operational desk (e.g., `digital_push_alerts`, `wire_and_breaking_desk`, `primetime_opinion`, `investigative_defense_beat`) to prevent high-accuracy beat reporting from masking low-accuracy breaking alerts.
+2. **Epistemic Lineage Over Consensus:** Claims are weighted by the verifiability of their underlying evidence (`Tier 1` through `Tier 4`), not by how many outlets repeat the claim.
+3. **Reach Asymmetry Tracking:** Initial unverified framing is measured against later corrections using hourly engagement velocity and placement proxies (`homepage_hero`, `push_alert`, `standard_feed`).
+4. **Denominator Discipline:** All reliability metrics (Premature Certainty Rate, Walk-Back Rate, Correction Transparency) are calculated strictly against bounded, closed event cohorts ($N$) rather than cherry-picked examples.
 
 ---
 
-## 1. System Architecture & Ingestion Pipeline
-
-To transform ephemeral online discourse into an auditable historical record, the platform processes information across four decoupled stages:
+## 2. Ingestion & Cryptographic Archiving Pipeline
 
 ```text
-┌─────────────────────────────────────────────────────────────────────────┐
-│ STAGE 1: MULTI-SOURCE INGESTION & CRYPTOGRAPHIC ARCHIVING               │
-│ • Collectors: Social APIs, RSS/Wires, Broadcast Transcripts, Scrapers   │
-│ • Output: Raw HTML/WARC + Normalized Text + SHA-256 + IPFS/Arweave CIDs │
-└────────────────────────────────────┬────────────────────────────────────┘
-                                     │
-                                     ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│ STAGE 2: ENTITY, COHORT & SUB-OUTLET SEGMENTATION                       │
-│ • Bounded Event Cohorting (Denominator Discipline)                      │
-│ • Network Tagging + Internal Desk/Format Classification                 │
-└────────────────────────────────────┬────────────────────────────────────┘
-                                     │
-                                     ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│ STAGE 3: MULTI-PASS AI DIFF ENGINE & HUMAN-IN-THE-LOOP AUDIT            │
-│ • Headline/Body Text Diffs + Verbatim Quote Extraction                  │
-│ • Stance Tagging + Evidence Tiering + Reach Proxy Measurement           │
-│ • Human Reviewer Verification Queue (Inter-Rater Reliability Tracking)  │
-└────────────────────────────────────┬────────────────────────────────────┘
-                                     │
-                                     ▼
-┌─────────────────────────────────────────────────────────────────────────┐
-│ STAGE 4: LONGITUDINAL SCORING & AUDITABLE QUERY LAYER                   │
-│ • Sub-Outlet Drift Index + Cross-Spectrum Blindspot Matrices            │
-│ • Receipt-Backed Interactive Timelines + Dual-Lens Disputed Mode        │
-└─────────────────────────────────────────────────────────────────────────┘
+[ Live Feed / URL / Broadcast Clip ]
+               │
+               ▼
+┌──────────────────────────────┐
+│  1. Capture & Normalization  │ ──► Extracts headline, lead, body, metadata, timestamp (UTC)
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│  2. Cryptographic Hashing    │ ──► Generates SHA-256 text hash + IPFS CID / Wayback receipt
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│  3. Diff & Lineage Engine    │ ──► Links edits via `supersedes_snapshot_id`; flags silent pivots
+└──────────────┬───────────────┘
+               │
+               ▼
+┌──────────────────────────────┐
+│  4. Classification & Scoring │ ──► Assigns Stance Tag, Evidence Tier, Shift Polarity & Reach
+└──────────────────────────────┘
