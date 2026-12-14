@@ -50,4 +50,30 @@ This walkthrough runs a **6-node, multi-publication cohort** from the **December
 > Frames the phenomenon around federal skepticism and aviation misidentification rather than foreign adversary threats on the exact same day.
 
 > [!TIP]
-> **Node 4 — Wire Service Official Synthesis (`2024-12-
+> **Node 4 — Wire Service Official Synthesis (`2024-12-13`)**  
+> **Outlet:** `Reuters` (`wire_and_breaking_desk`)  
+> **Shift:** ![Verified De-Escalation](https://img.shields.io/badge/SHIFT-VERIFIED_DE--ESCALATION-brightgreen) | **Tier:** `Tier 4: Verified Primary Record / Agency` | **Reach:** `Moderate (Global Wire Syndication)`  
+> **Headline:** *"FBI, White House find no evidence of security threat in New Jersey drone sightings"*  
+> Summarizes joint DHS/FBI and White House National Security Council assessments noting no evidence of malicious activity and explaining that many reported sightings are manned aircraft.
+
+> [!TIP]
+> **Node 5 — Specialized Defense Beat Deconstruction (`2024-12-16`)**  
+> **Outlet:** `The War Zone` (`investigative_defense_beat`)  
+> **Shift:** ![Verified De-Escalation](https://img.shields.io/badge/SHIFT-VERIFIED_DE--ESCALATION-brightgreen) | **Tier:** `Tier 4: Verified Primary Record / Agency` | **Reach:** `Low–Moderate (Niche Defense / OSINT Readership)`  
+> **Headline:** *Defense & Aviation Analysis Distinguishing Civilian Misidentifications from Military Base Incursions*  
+> Separates the viral New Jersey "mass hysteria" (commercial airliners, hobby drones, stars) from verified, separate unauthorized drone incursions over sensitive military installations.
+
+> [!CAUTION]
+> **Node 6 — Regulatory Escalation Framing (`2024-12-19`)**  
+> **Outlet:** `ABC News` (`digital_breaking_alerts`)  
+> **Shift:** ![Alarm Escalation](https://img.shields.io/badge/SHIFT-ALARM_ESCALATION-red) | **Tier:** `Tier 3: Official / Preliminary Statement` | **Reach:** `High (National Breaking Alert & Aggregator Pickup)`  
+> **Headline:** *"FAA temporarily bans drones in parts of New Jersey, notice threatens 'deadly force' for 'imminent security threat'"*  
+> Following the Dec. 17 multi-agency joint statement confirming sightings were lawful drones and manned aircraft, digital breaking coverage highlights standard `"deadly force"` boilerplate inside routine FAA Temporary Flight Restrictions over 22 New Jersey infrastructure sites.
+
+### Automated Text Diff (`Node 1` → `Node 2`)
+```diff
+- Headline: 'Iranian mothership' behind mystery NJ drone sightings, congressman suggests
++ Headline: NJ drones from Iranian mothership stationed off East Coast, congressman suggests
+
+- Body: Reports Rep. Jeff Van Drew's on-air assertion citing "very high sources" that Iran launched a mothership off the East Coast.
++ Body: Adds Pentagon denial from Sabrina Singh ("no Iranian ship... no so-called mothership"), while keeping the "Iranian mothership" hook in the headline.
