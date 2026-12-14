@@ -67,6 +67,8 @@ When breaking stories unfold online, early headlines, viral clips, and unverifie
           ▼
 [4. Longitudinal Scoring & Audit Interface]
    Calculates Sub-Outlet Drift, Blindspot Indexes & Receipt-Backed Timelines
+```
+
 
 ---
 
