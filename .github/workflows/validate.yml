@@ -1,11 +1,11 @@
-name: Validate Snapshot Fixtures
+name: Validate Snapshots & Metrics
 
 on:
   push:
-    branches: ["main", "master"]
+    branches:
+      - main
+      - "**"
   pull_request:
-    branches: ["main", "master"]
-  workflow_dispatch:
 
 jobs:
   validate:
@@ -20,8 +20,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Validate SnapshotNode JSON files
+      - name: Validate snapshot records and lineage
         run: python scripts/validate_snapshots.py
 
-      - name: Build cohort metrics
+      - name: Build cohort metrics summary
         run: python scripts/build_metrics.py
