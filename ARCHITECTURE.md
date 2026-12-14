@@ -38,3 +38,45 @@
 ┌──────────────────────────────┐
 │  4. Classification & Scoring │ ──► Assigns Stance Tag, Evidence Tier, Shift Polarity & Reach
 └──────────────────────────────┘
+,,,
+
+---
+
+## 3. Data Schema (`SnapshotNode`)
+
+Every captured state of an article, post, clip, or official statement is stored as an immutable `SnapshotNode` JSON record:
+
+```json
+{
+  "snapshot_id": "snap_2020_10_14_nyp_001",
+  "event_cohort_id": "cohort_hb_laptop_2020",
+  "claim_id": "claim_laptop_authenticity_and_emails",
+  "timestamp_utc": "2020-10-14T09:00:00Z",
+  "outlet_metadata": {
+    "network": "New York Post",
+    "sub_outlet_desk": "Investigative / News",
+    "source_role": "publisher"
+  },
+  "classification": {
+    "stance_tag": "Firm / Accusatory",
+    "evidence_tier": "Tier 2",
+    "shift_polarity": "baseline_initial_claim",
+    "badge_color": "amber"
+  },
+  "reach_proxies": {
+    "placement": "homepage_hero",
+    "engagement_velocity_1h": 14200
+  },
+  "availability_status": "platform_throttled",
+  "supersedes_snapshot_id": null,
+  "diff_metadata": {
+    "headline_changed": false,
+    "body_changed": false,
+    "correction_note_present": false
+  },
+  "receipts": {
+    "sha256": "PLACEHOLDER_SHA256_001",
+    "archive_url": "PLACEHOLDER_ARCHIVE_URL_001",
+    "ipfs_cid": null
+  }
+}
