@@ -151,3 +151,11 @@ Designed for OSINT researchers, investigative journalists, digital archivists, p
 
 * Respect platform terms, rate limits, and applicable privacy or legal boundaries when collecting public records.
 * Distinguish clearly between raw captured text, derived classifications, and illustrative placeholder identifiers in documentation and test fixtures.
+
+## Automated Validation & Metrics
+
+- **Fixtures (`examples/`):** `hb_laptop_snapshots.json` and `sd_hush_money_snapshots.json`
+- **Schema Validator:** `python scripts/validate_snapshots.py`
+- **Cohort Metrics Engine:** `python scripts/build_metrics.py`
+- **Snapshot Builder (SHA-256):** `python scripts/create_snapshot.py`
+- **CI Workflow:** `.github/workflows/validate.yml` runs validation and metrics automatically on pushes and pull requests.
