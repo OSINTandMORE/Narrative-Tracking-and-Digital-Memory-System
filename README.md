@@ -67,3 +67,85 @@ When breaking stories unfold online, early headlines, viral clips, and unverifie
           ▼
 [4. Longitudinal Scoring & Audit Interface]
    Calculates Sub-Outlet Drift, Blindspot Indexes & Receipt-Backed Timelines
+
+---
+
+## Core Capabilities
+
+* **Multi-Source Ingestion & Archiving:** Captures social posts, news articles, wire dispatches, broadcast transcripts, and discussion threads alongside `SHA-256` content hashes and external archive receipts.
+* **Entity, Cohort & Sub-Outlet Tagging:** Groups coverage into bounded event cohorts and separates outlet sub-sections so fast-moving alerts are not conflated with beat or investigative desks.
+* **Diff & Lineage Tracking:** Links sequential snapshots via `supersedes_snapshot_id` to highlight headline-body mismatches, silent edits, retractions, and framing shifts.
+* **Longitudinal Cohort Scoring:** Computes transparent `k / N` reliability and framing metrics across closed events rather than isolated examples.
+
+---
+
+## Sub-Outlet Drift & Stance Taxonomy
+
+Full specifications and color-coded shift indicators are maintained in [ARCHITECTURE.md](ARCHITECTURE.md), covering:
+
+* **Five-Point Stance Scale:** `Firm / Accusatory`, `Hedged / Qualified`, `Neutral / Fact-Update`, `Silent Edit / Quiet Pivot`, and `Walked Back / Exonerating / Unrelated`.
+* **Four-Tier Evidence Scale:** `Tier 1` (Unverified / Social Rumor) through `Tier 4` (Verified Primary Record / Agency).
+* **Shift Polarity Indicators:** Color-coded badges and shift classifications (`negative_alarm_escalation`, `accountability_deficit`, `neutral_qualified_hedged`, and `positive_verified_deescalation`).
+
+---
+
+## Long-Term Network & Sub-Section Reliability
+
+Outlets are evaluated by desk and format over bounded event cohorts (`k / N` denominators) to track Premature Certainty Rate, Walk-Back / Pivot Rate, Correction Transparency Score, and Early-to-Late Reach Ratio. See [ARCHITECTURE.md](ARCHITECTURE.md) for metric definitions and scoring rules.
+
+---
+
+## Methodology, Auditability & Anti-Bias Safeguards
+
+* **Bounded Event Cohorts:** Events are scoped with clear start/end windows and explicit sample sizes (`N`).
+* **Evidence Over Repetition:** Corroboration across multiple unverified posts does not promote a claim from `Tier 1–2` to `Tier 4`.
+* **Human-in-the-Loop Adjudication:** Automated classification flags candidate shifts and diffs for human verification before finalization.
+
+---
+
+## High-Leverage Analytical Modes
+
+* **Headline-vs.-Body Audit:** Detects articles where headlines escalate certainty or alarm beyond what the body text or official records support.
+* **Silent Edit Detection:** Flags text changes or claim removals that occur without an explicit editor's note or correction banner.
+* **Reach Asymmetry Comparison:** Contrasts early high-velocity framing against lower-visibility later updates or walk-backs.
+
+---
+
+## Data Schema (`SnapshotNode`)
+
+Every captured state is represented as a timestamped `SnapshotNode` JSON record linking outlet desk metadata, classification tags, reach proxies, diff lineage, and cryptographic/archive receipts. Full schema definitions are documented in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+---
+
+## Sample Output 1: Mock Event & Sub-Outlet Drift Log
+
+Illustrative multi-stage snapshot sequence showing how an initial unverified claim can shift across desks from alarm escalation to qualified reporting and verified resolution.
+
+---
+
+## Sample Output 2: Real-World Event Test (2024 New Jersey Drone Sightings)
+
+A detailed multi-outlet walkthrough and JSON snapshot sequence tracking coverage of the December 2024 New Jersey drone sightings is provided in [EXAMPLE.md](EXAMPLE.md).
+
+---
+
+## Extended Use Cases & Target Users
+
+Designed for OSINT researchers, investigative journalists, digital archivists, policy analysts, and civic observers building verifiable historical timelines of fast-moving public narratives.
+
+---
+
+## Limitations & Edge Cases
+
+* **Paywalls, Geoblocks & Dynamic Rendering:** Subscription walls, regional IP restrictions, login gates, and client-side JavaScript rendering can block full-text capture or return different views depending on location and session state.
+* **Engagement & Reach Proxies:** Metrics like `engagement_velocity_1h` or front-page placement are **proxies**, not exact platform telemetry—public reaction counts can lag, fluctuate, or be restricted by API/platform limits.
+* **A/B Headlines & Social Card Caching:** Outlets frequently test multiple headlines simultaneously or update article text while social platforms still serve cached OpenGraph titles and preview images.
+* **Archive & Receipt Availability:** External archive snapshots (such as Wayback Machine or IPFS/Arweave receipts) can fail, rate-limit, or lag behind live publication if not captured immediately at ingestion time.
+* **Human & Classifier Judgment:** Stance tags and shift polarities rely on defined rubrics and human-in-the-loop review; nuanced satire, ambiguity, or borderline wording can still require careful audit adjudication.
+
+---
+
+## Technical & Legal Guardrails
+
+* Respect platform terms, rate limits, and applicable privacy or legal boundaries when collecting public records.
+* Distinguish clearly between raw captured text, derived classifications, and illustrative placeholder identifiers in documentation and test fixtures.
