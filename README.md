@@ -30,8 +30,8 @@
 - [Sample Output 1: Mock Event & Sub-Outlet Drift Log](#sample-output-1-mock-event--sub-outlet-drift-log)
 - [Sample Output 2: Real-World Event Test (2024 New Jersey Drone Sightings)](#sample-output-2-real-world-event-test-2024-new-jersey-drone-sightings)
 - [Extended Use Cases & Target Users](#extended-use-cases--target-users)
+- [Limitations & Edge Cases](#limitations--edge-cases)
 - [Technical & Legal Guardrails](#technical--legal-guardrails)
-- [Roadmap](#roadmap)
 
 ---
 
