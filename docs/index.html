@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V8 Narrative Snapshot Search</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f1115;
+      --card: #171a21;
+      --border: #2b303c;
+      --text: #eef1f6;
+      --muted: #9aa3b2;
+      --accent: #4f8cff;
+      --highlight: rgba(79, 140, 255, 0.16);
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2rem 1rem 4rem;
+    }
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.6rem;
+    }
+    .sub {
+      color: var(--muted);
+      margin: 0 0 1.5rem;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    input, select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      margin-bottom: 0.85rem;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .card.focused {
+      border-color: var(--accent);
+      background: var(--highlight);
+    }
+    .top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    .title {
+      font-weight: 650;
+      font-size: 1rem;
+      margin-bottom: 0.35rem;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 0.5rem;
+    }
+    .tag {
+      font-size: 0.78rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(79, 140, 255, 0.08);
+      color: var(--text);
+    }
+    button.tag {
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button.tag:hover {
+      border-color: var(--accent);
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+    }
+    @media (max-width: 680px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Narrative Snapshot Search</h1>
+    <p class="sub">Search captured snapshot nodes by story keyword, cohort, claim, or shift tag.</p>
+
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search story, claim, outlet, or snapshot ID..." />
+      <select id="cohort">
+        <option value="">All cohorts</option>
+      </select>
+      <select id="shift">
+        <option value="">All shifts</option>
+      </select>
+    </div>
+
+    <div id="status" class="meta">Loading snapshots...</div>
+    <div id="results"></div>
+  </div>
+
+  <script>
+    const qEl = document.getElementById("q");
+    const cohortEl = document.getElementById("cohort");
+    const shiftEl = document.getElementById("shift");
+    const statusEl = document.getElementById("status");
+    const resultsEl = document.getElementById("results");
+
+    let allNodes = [];
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function cssId(id) {
+      return "snap-" + String(id ?? "").replace(/[^a-zA-Z0-9_-]/g, "_");
+    }
+
+    function populateFilters(nodes) {
