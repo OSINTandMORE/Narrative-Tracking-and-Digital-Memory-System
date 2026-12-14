@@ -22,3 +22,6 @@ jobs:
 
       - name: Validate SnapshotNode JSON files
         run: python scripts/validate_snapshots.py
+
+      - name: Build cohort metrics
+        run: python scripts/build_metrics.py
